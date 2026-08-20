@@ -1,0 +1,118 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  --font-inter: 'Inter', sans-serif;
+  --font-space: 'Space Grotesk', sans-serif;
+}
+
+/* ── Dark theme (default) ── */
+[data-theme="dark"], :root {
+  --bg-primary:       #0B0E14;
+  --bg-secondary:     #080B14;
+  --bg-tertiary:      #0A0D16;
+  --bg-steps:         #06090E;
+  --bg-card:          #0B0F1A;
+  --bg-card-inner:    #111827;
+  --bg-pricing:       #131823;
+  --border-primary:   #1F2937;
+  --border-subtle:    #1E2433;
+  --text-primary:     #FFFFFF;
+  --text-secondary:   #8B95A5;
+  --text-muted:       #9CA3AF;
+  --accent-blue:      #277EFF;
+  --accent-blue-bg:   rgba(39, 126, 255, 0.10);
+  --accent-blue-border: rgba(39, 126, 255, 0.20);
+  --accent-positive:  #10B981;
+  --accent-negative:  #EF4444;
+  --navbar-bg:        rgba(11, 14, 20, 0.95);
+  --navbar-bg-scrolled: rgba(11, 14, 20, 0.97);
+  --navbar-border:    rgba(30, 36, 51, 0.5);
+  --shadow-blue:      0px 0px 20px rgba(39, 126, 255, 0.40);
+  --shadow-card:      0px 0px 40px rgba(39, 126, 255, 0.15);
+  --modal-overlay:    rgba(6, 9, 14, 0.80);
+  --modal-bg:         #0B0F1A;
+  --modal-inner-bg:   #080B14;
+  --input-bg:         #0B1120;
+  --dashboard-top:    #0D121F;
+  --hero-overlay-l:   rgba(11,14,20,0.97);
+  --hero-overlay-m:   rgba(11,14,20,0.88);
+  --hero-overlay-r:   rgba(11,14,20,0.55);
+}
+
+/* ── Light theme ── */
+[data-theme="light"] {
+  --bg-primary:       #F8FAFC;
+  --bg-secondary:     #F1F5F9;
+  --bg-tertiary:      #FFFFFF;
+  --bg-steps:         #EFF6FF;
+  --bg-card:          #FFFFFF;
+  --bg-card-inner:    #F8FAFC;
+  --bg-pricing:       #FFFFFF;
+  --border-primary:   #E2E8F0;
+  --border-subtle:    #CBD5E1;
+  --text-primary:     #0F172A;
+  --text-secondary:   #475569;
+  --text-muted:       #64748B;
+  --accent-blue:      #2563EB;
+  --accent-blue-bg:   rgba(37, 99, 235, 0.08);
+  --accent-blue-border: rgba(37, 99, 235, 0.20);
+  --accent-positive:  #059669;
+  --accent-negative:  #DC2626;
+  --navbar-bg:        rgba(248, 250, 252, 0.95);
+  --navbar-bg-scrolled: rgba(248, 250, 252, 0.98);
+  --navbar-border:    rgba(203, 213, 225, 0.8);
+  --shadow-blue:      0px 0px 20px rgba(37, 99, 235, 0.25);
+  --shadow-card:      0px 0px 40px rgba(37, 99, 235, 0.10);
+  --modal-overlay:    rgba(15, 23, 42, 0.60);
+  --modal-bg:         #FFFFFF;
+  --modal-inner-bg:   #F1F5F9;
+  --input-bg:         #F8FAFC;
+  --dashboard-top:    #F1F5F9;
+  --hero-overlay-l:   rgba(248,250,252,0.82);
+  --hero-overlay-m:   rgba(248,250,252,0.60);
+  --hero-overlay-r:   rgba(248,250,252,0.20);
+}
+
+/* ── Smooth transitions ── */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
+}
+img, video, canvas, svg, svg * {
+  transition: none;
+}
+
+* {
+  font-family: var(--font-inter);
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.2); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.35); }
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.4); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

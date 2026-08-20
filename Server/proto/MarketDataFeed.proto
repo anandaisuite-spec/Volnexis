@@ -1,0 +1,142 @@
+// MarketDataFeed.proto
+// Upstox V3 market data feed — binary protobuf schema.
+// Matches the actual wire format from:
+//   wss://api.upstox.com/v3/feed/market-data-feed (signed WSS URL)
+//
+// Sourced from Upstox's OFFICIAL MarketDataFeedV3.proto (upstox-nodejs SDK,
+// dist/feeder/proto/MarketDataFeedV3.proto) on 2026-07-15. The previous
+// version of this file was NOT the real schema — it had feeds/currentTs on
+// the wrong field numbers and an incorrect Feed/FullFeed nesting, so every
+// WS tick silently failed to decode (protobufjs parsed unknown fields as an
+// empty placeholder instead of throwing). Verified by manually walking the
+// raw wire bytes of a live captured frame field-by-field against this
+// schema — every field number below matches the real data exactly.
+//
+// Do not hand-edit field numbers again without re-verifying against a live
+// captured frame or the official upstream .proto — Upstox does not publish
+// field numbers in their REST docs, only in this SDK-embedded schema.
+
+syntax = "proto3";
+
+package com.upstox.marketdatafeederv3udapi.rpc.proto;
+
+message LTPC {
+  double ltp = 1;   // Last Traded Price
+  int64  ltt = 2;   // Last Traded Time (epoch ms)
+  int64  ltq = 3;   // Last Traded Quantity
+  double cp  = 4;   // Previous day Close Price
+}
+
+message Quote {
+  int64  bidQ = 1;
+  double bidP = 2;
+  int64  askQ = 3;
+  double askP = 4;
+}
+
+message MarketLevel {
+  repeated Quote bidAskQuote = 1;
+}
+
+message MarketOHLC {
+  repeated OHLC ohlc = 1;
+}
+
+// interval: "1d" = daily, "I1" = 1-min, "I5" = 5-min, "I30" = 30-min
+message OHLC {
+  string interval = 1;
+  double open     = 2;
+  double high     = 3;
+  double low      = 4;
+  double close    = 5;
+  int64  vol      = 6;
+  int64  ts       = 7;   // Candle start timestamp (epoch ms)
+}
+
+message OptionGreeks {
+  double delta = 1;
+  double theta = 2;
+  double gamma = 3;
+  double vega  = 4;
+  double rho   = 5;
+}
+
+// Full feed for equities / F&O.
+message MarketFullFeed {
+  LTPC         ltpc         = 1;
+  MarketLevel  marketLevel  = 2;
+  OptionGreeks optionGreeks = 3;
+  MarketOHLC   marketOHLC   = 4;
+  double       atp          = 5;   // Average Traded Price
+  int64        vtt          = 6;   // Volume Traded Today
+  double       oi           = 7;   // Open Interest
+  double       iv           = 8;   // Implied Volatility
+  double       tbq          = 9;   // Total Buy Quantity
+  double       tsq          = 10;  // Total Sell Quantity
+}
+
+// Full feed for indices — no volume/OI fields (indices aren't traded directly).
+message IndexFullFeed {
+  LTPC       ltpc       = 1;
+  MarketOHLC marketOHLC = 2;
+}
+
+message FullFeed {
+  oneof FullFeedUnion {
+    MarketFullFeed marketFF = 1;
+    IndexFullFeed  indexFF  = 2;
+  }
+}
+
+message FirstLevelWithGreeks {
+  LTPC         ltpc         = 1;
+  Quote        firstDepth   = 2;
+  OptionGreeks optionGreeks = 3;
+  int64        vtt          = 4;
+  double       oi           = 5;
+  double       iv           = 6;
+}
+
+// ltpc mode → Feed.ltpc; full/full_d30 mode → Feed.fullFeed; option_greeks → firstLevelWithGreeks.
+message Feed {
+  oneof FeedUnion {
+    LTPC                 ltpc                 = 1;
+    FullFeed              fullFeed             = 2;
+    FirstLevelWithGreeks  firstLevelWithGreeks = 3;
+  }
+  RequestMode requestMode = 4;
+}
+
+enum RequestMode {
+  ltpc           = 0;
+  full_d5        = 1;
+  option_greeks  = 2;
+  full_d30       = 3;
+}
+
+enum MarketStatus {
+  PRE_OPEN_START = 0;
+  PRE_OPEN_END   = 1;
+  NORMAL_OPEN    = 2;
+  NORMAL_CLOSE   = 3;
+  CLOSING_START  = 4;
+  CLOSING_END    = 5;
+}
+
+message MarketInfo {
+  map<string, MarketStatus> segmentStatus = 1;
+}
+
+enum Type {
+  initial_feed = 0;
+  live_feed    = 1;
+  market_info  = 2;
+}
+
+// ── Top-level response ───────────────────────────────────────────────
+message FeedResponse {
+  Type               type       = 1;
+  map<string, Feed>  feeds      = 2;
+  int64              currentTs  = 3;
+  MarketInfo         marketInfo = 4;
+}
